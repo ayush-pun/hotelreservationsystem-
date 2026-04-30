@@ -77,6 +77,16 @@ public class HotelReservationSystem {
         System.out.println("enter the room number you want to allocate : ");
         int room_number = sc.nextInt();
 
+        /*if (roomAlreadyBooked(con, room_number)) {
+            System.out.println("Room already booked! Choose another room.");
+            return;  // stop execution
+        }*/
+
+        while (roomAlreadyBooked(con, room_number)) {
+            System.out.println(" Room already booked! Enter another room number:");
+            room_number = sc.nextInt();
+        }
+
         String query = "insert into reservations (guest_name, room_number, contact_number)" + "values ('" + guest_name + "'," + room_number + ",'" + contact_number + "')";
 
         try {
@@ -90,6 +100,20 @@ public class HotelReservationSystem {
             }
         } catch (SQLException e) {
             System.out.println(e.getMessage());
+        }
+    }
+
+    public static boolean roomAlreadyBooked(Connection con, int room_number) {
+        String query = "SELECT room_number FROM reservations WHERE room_number = " + room_number;
+
+        try {
+            Statement stmt = con.createStatement();
+            ResultSet rs = stmt.executeQuery(query);
+
+            return rs.next(); // true if room exists
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            return false;
         }
     }
 
@@ -123,6 +147,11 @@ public class HotelReservationSystem {
         System.out.println("enter the reservation_id of the guest you want to delete : ");
         int reservation_id = sc.nextInt();
 
+        if (!reservationExists(con, reservation_id)) {
+            System.out.println(" Reservation ID does not exist.");
+            return;
+        }
+
         String query2 = "delete from reservations where reservation_id = '" + reservation_id + "';";
 
         try{
@@ -137,6 +166,19 @@ public class HotelReservationSystem {
 
         }catch (SQLException e){
             System.out.println((e.getMessage()));
+        }
+    }
+
+    public static boolean reservationExists(Connection con, int reservation_id) {
+        String query = "SELECT reservation_id FROM reservations WHERE reservation_id = " + reservation_id;
+
+        try {
+            Statement stmt = con.createStatement();
+            ResultSet rs = stmt.executeQuery(query);
+            return rs.next();
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            return false;
         }
     }
 
@@ -182,26 +224,32 @@ public class HotelReservationSystem {
         try{
             Statement stmt5 = con.createStatement();
             ResultSet re5 = stmt5.executeQuery(query5);
-            re5.next();
 
-            int id = re5.getInt("reservation_id");
-            String name = re5.getString("guest_name");
-            int room = re5.getInt("room_number");
-            String contact = re5.getString("contact_number");
-            Timestamp date = re5.getTimestamp("reservation_date");
+            if(re5.next())
+            {
+                int id = re5.getInt("reservation_id");
+                String name = re5.getString("guest_name");
+                int room = re5.getInt("room_number");
+                String contact = re5.getString("contact_number");
+                Timestamp date = re5.getTimestamp("reservation_date");
 
-            System.out.println("RESERVATION ID : " + id);
-            System.out.println("GUEST NAME : " + name);
-            System.out.println("ROOM NUMBER : " + room);
-            System.out.println("CONTACT NUMBER : " + contact);
-            System.out.println("RESERVATION DATE : " + date);
-            
+                System.out.println("RESERVATION ID : " + id);
+                System.out.println("GUEST NAME : " + name);
+                System.out.println("ROOM NUMBER : " + room);
+                System.out.println("CONTACT NUMBER : " + contact);
+                System.out.println("RESERVATION DATE : " + date);
+            }
+            else{
+                System.out.println("the reservation id doesnt exist in the database!!!");
+            }
         }catch (SQLException e){
             System.out.println(e.getMessage());
         }
+    }
+
 
 
 
     }
 
-}
+
